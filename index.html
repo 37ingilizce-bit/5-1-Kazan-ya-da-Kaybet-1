@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sınıf Kelimeleri - Kazan ya da Kaybet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .timer {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        .score {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .character-section {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            padding: 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .character-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin: 0 auto 20px auto;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="40" width="80" height="40" fill="%23ff6b6b" stroke="white" stroke-width="3"/><rect x="20" y="50" width="20" height="20" fill="white"/><rect x="60" y="50" width="20" height="20" fill="white"/><rect x="40" y="60" width="20" height="10" fill="white"/><circle cx="30" cy="25" r="3" fill="white"/><circle cx="70" cy="25" r="3" fill="white"/></svg>') center/cover;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .character-title {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .character-subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .question-container {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 2.2em;
+            margin-bottom: 30px;
+            color: #333;
+            line-height: 1.4;
+            font-weight: bold;
+        }
+
+        .betting-section {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 2px solid #dee2e6;
+        }
+
+        .betting-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #495057;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .bet-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .bet-option {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .bet-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .bet-option.selected {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.1);
+        }
+
+        .answers-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .answer-option {
+            background: linear-gradient(45deg, #e8f2ff, #d1e7ff);
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2em;
+            text-align: center;
+            position: relative;
+            color: #2c5aa0;
+            font-weight: 500;
+        }
+
+        .answer-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            border-color: #5a67d8;
+        }
+
+        .answer-option.selected {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .answer-option.correct {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            border-color: #48bb78;
+        }
+
+        .answer-option.incorrect {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+            color: white;
+            border-color: #f56565;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+        }
+
+        .progress-container {
+            padding: 20px;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            text-align: center;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .progress {
+            background: #dee2e6;
+            border-radius: 10px;
+            height: 15px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .result {
+            padding: 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.excellent {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .result.good {
+            background: linear-gradient(45deg, #ed8936, #dd6b20);
+            color: white;
+        }
+
+        .result.poor {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        .result h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .result-stats {
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+
+        .feedback {
+            font-size: 1.2em;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+        }
+
+        @keyframes scoreFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0px);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .answers-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .bet-options {
+                gap: 10px;
+            }
+            
+            .bet-option {
+                width: 60px;
+                height: 60px;
+                font-size: 1.3em;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+
+            .character-title {
+                font-size: 1.8em;
+            }
+
+            .question-text {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-header">
+        <div class="timer">⏱️ <span id="timer">0:15</span></div>
+        <div class="score">🏆 <span id="totalScore">0</span></div>
+    </div>
+
+    <div class="container">
+        <div class="character-section">
+            <div class="character-image"></div>
+            <h1 class="character-title">Sınıf Kelimeleri</h1>
+            <p class="character-subtitle">Kazan ya da Kaybet</p>
+        </div>
+
+        <div id="gameContainer">
+            <div class="question-container">
+                <div class="question-text" id="questionText"></div>
+                
+                <div class="betting-section">
+                    <div class="betting-title">Puanınızı seçin</div>
+                    <div class="bet-options" id="betOptions">
+                        <div class="bet-option" data-bet="2" onclick="selectBet(2)">2</div>
+                        <div class="bet-option" data-bet="4" onclick="selectBet(4)">4</div>
+                        <div class="bet-option" data-bet="6" onclick="selectBet(6)">6</div>
+                        <div class="bet-option" data-bet="8" onclick="selectBet(8)">8</div>
+                    </div>
+                </div>
+
+                <div class="answers-container" id="answersContainer"></div>
+                
+                <div class="controls">
+                    <button class="btn" id="submitBtn" onclick="submitAnswer()" disabled>Cevapla</button>
+                    <button class="btn danger" onclick="skipQuestion()">Atla</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div><span id="questionNumber">1</span> / <span id="totalQuestions">15</span></div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div id="result" class="result">
+            <h2>Oyun Bitti!</h2>
+            <div id="finalScore" class="result-stats"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="btn" onclick="restartGame()">Tekrar Oyna</button>
+        </div>
+    </div>
+
+    <script>
+        const classroomVocabulary = [
+            {turkish: "sınıf", english: "classroom"},
+            {turkish: "okul çantası", english: "school bag"},
+            {turkish: "tahta", english: "black board"},
+            {turkish: "kitap", english: "book"},
+            {turkish: "kitaplık", english: "book case"},
+            {turkish: "fırça", english: "brush"},
+            {turkish: "takvim", english: "calendar"},
+            {turkish: "sandalye", english: "chair"},
+            {turkish: "duvar saati", english: "clock"},
+            {turkish: "boya kalemi", english: "crayon"},
+            {turkish: "sıra", english: "desk"},
+            {turkish: "silgi", english: "eraser"},
+            {turkish: "harita", english: "map"},
+            {turkish: "defter", english: "notebook"},
+            {turkish: "kağıt", english: "paper"},
+            {turkish: "kalem", english: "pen"},
+            {turkish: "kurşun kalem", english: "pencil"},
+            {turkish: "cetvel", english: "ruler"},
+            {turkish: "kalemtıraş", english: "pencil sharpener"},
+            {turkish: "sözlük", english: "dictionary"},
+            {turkish: "masa", english: "table"},
+            {turkish: "kapı", english: "door"},
+            {turkish: "kılasör", english: "folder"},
+            {turkish: "tutkal", english: "glue"},
+            {turkish: "işaretçi kalem", english: "highlighter"},
+            {turkish: "kalemlik", english: "pencil case"},
+            {turkish: "taşınır bellek", english: "pen drive"},
+            {turkish: "zımba", english: "stapler"},
+            {turkish: "duvar", english: "wall"},
+            {turkish: "pencere", english: "window"},
+            {turkish: "makas", english: "scissors"},
+            {turkish: "beyaz tahta", english: "whiteboard"},
+            {turkish: "bilgisayar", english: "computer"},
+            {turkish: "ev ödevi", english: "homework"}
+        ];
+
+        let currentQuestion = 0;
+        let totalScore = 0;
+        let selectedBet = 0;
+        let selectedAnswer = -1;
+        let timer = 15;
+        let timerInterval;
+        let gameQuestions = [];
+
+        // Oyun başlangıcında rastgele sorular seç ve karıştır
+        function initializeGame() {
+            const questionsToShow = Math.min(15, classroomVocabulary.length);
+            
+            // Tüm kelime listesini karıştır ve belirtilen sayıda al
+            const shuffledVocabulary = [...classroomVocabulary].sort(() => Math.random() - 0.5);
+            const selectedWords = shuffledVocabulary.slice(0, questionsToShow);
+            
+            // Her kelime için soru oluştur
+            gameQuestions = selectedWords.map((pair, index) => {
+                // Bu kelimenin dışındaki tüm kelimelerden 3 yanlış seçenek al
+                const wrongOptions = classroomVocabulary
+                    .filter(p => p.english !== pair.english)
+                    .map(p => p.english)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, 3);
+                
+                // Doğru cevap ile yanlış cevapları karıştır
+                const allOptions = [pair.english, ...wrongOptions].sort(() => Math.random() - 0.5);
+                const correctIndex = allOptions.indexOf(pair.english);
+                
+                return {
+                    question: pair.turkish,
+                    options: allOptions,
+                    correct: correctIndex
+                };
+            });
+        }
+
+        function selectBet(bet) {
+            selectedBet = bet;
+            
+            document.querySelectorAll('.bet-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            document.querySelector(`[data-bet="${bet}"]`).classList.add('selected');
+            
+            if (selectedAnswer !== -1) {
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= gameQuestions.length) {
+                showResult();
+                return;
+            }
+
+            const question = gameQuestions[currentQuestion];
+            
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionNumber').textContent = currentQuestion + 1;
+            document.getElementById('totalQuestions').textContent = gameQuestions.length;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'answer-option';
+                answerDiv.textContent = option;
+                answerDiv.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(answerDiv);
+            });
+            
+            selectedBet = 0;
+            selectedAnswer = -1;
+            document.getElementById('submitBtn').disabled = true;
+            
+            document.querySelectorAll('.bet-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            updateProgress();
+            startQuestionTimer();
+        }
+
+        function selectAnswer(index) {
+            selectedAnswer = index;
+            
+            document.querySelectorAll('.answer-option').forEach((option, i) => {
+                option.classList.remove('selected');
+                if (i === index) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            if (selectedBet > 0) {
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function submitAnswer() {
+            if (selectedAnswer === -1 || selectedBet === 0) return;
+            
+            clearInterval(timerInterval);
+            
+            const question = gameQuestions[currentQuestion];
+            const options = document.querySelectorAll('.answer-option');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedAnswer && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.onclick = null;
+            });
+            
+            if (selectedAnswer === question.correct) {
+                totalScore += selectedBet;
+                showScoreAnimation(`+${selectedBet}`);
+            } else {
+                showScoreAnimation('0');
+            }
+            
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        function skipQuestion() {
+            clearInterval(timerInterval);
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        function showScoreAnimation(score) {
+            const animation = document.createElement('div');
+            animation.style.position = 'fixed';
+            animation.style.top = '20px';
+            animation.style.right = '100px';
+            animation.style.color = score.includes('+') ? '#48bb78' : '#f56565';
+            animation.style.fontSize = '2em';
+            animation.style.fontWeight = 'bold';
+            animation.textContent = score;
+            animation.style.animation = 'scoreFloat 2s ease-out forwards';
+            animation.style.zIndex = '1000';
+            animation.style.pointerEvents = 'none';
+            
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                if (document.body.contains(animation)) {
+                    document.body.removeChild(animation);
+                }
+            }, 2000);
+        }
+
+        function startQuestionTimer() {
+            timer = 15;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timer--;
+                updateTimerDisplay();
+                
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    setTimeout(() => {
+                        skipQuestion();
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timer / 60);
+            const seconds = timer % 60;
+            document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / gameQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+            document.getElementById('gameContainer').style.display = 'none';
+            const resultDiv = document.getElementById('result');
+            const finalScoreDiv = document.getElementById('finalScore');
+            const feedbackDiv = document.getElementById('feedback');
+            
+            resultDiv.classList.add('show');
+            
+            const maxPossibleScore = gameQuestions.length * 8;
+            const percentage = (totalScore / maxPossibleScore) * 100;
+            
+            finalScoreDiv.innerHTML = `
+                <div>Toplam Puanın: ${totalScore}/${maxPossibleScore}</div>
+                <div>Başarı Oranı: %${Math.round(percentage)}</div>
+            `;
+            
+            let resultClass = 'poor';
+            let feedbackText = '';
+            
+            if (percentage >= 70) {
+                resultClass = 'excellent';
+                feedbackText = 'Harika! Sınıf kelimelerini çok iyi biliyorsun! Gerçek bir sınıf uzmanısın!';
+            } else if (percentage >= 40) {
+                resultClass = 'good';
+                feedbackText = 'Fena değil! Sınıf kelime bilgin gelişiyor, daha fazla pratik yapmaya devam et!';
+            } else {
+                feedbackText = 'Daha fazla sınıf kelimesi çalışman gerekiyor. Okul malzemelerini tekrar gözden geçir!';
+            }
+            
+            resultDiv.className = `result show ${resultClass}`;
+            feedbackText.textContent = feedbackText;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            totalScore = 0;
+            selectedBet = 0;
+            selectedAnswer = -1;
+            
+            // Yeni oyun için yeni sorular seç ve karıştır
+            initializeGame();
+            
+            document.getElementById('totalScore').textContent = '0';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('result').className = 'result';
+            
+            loadQuestion();
+        }
+
+        // Sayfa yüklendiğinde oyunu başlat
+        window.onload = function() {
+            initializeGame();
+            loadQuestion();
+        };
+    </script>
+</body>
+</html>
